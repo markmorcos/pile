@@ -1,6 +1,7 @@
 {
   "name": "pile-bio",
   "version": "1.0.0",
+  "packageManager": "pnpm@9.15.9",
   "private": true,
   "scripts": {
     "dev": "tsx server.ts",

@@ -1,7 +1,7 @@
 # -----------------------
 # Base
 # -----------------------
-FROM node:20-bullseye AS base
+FROM node:22-bullseye AS base
 
 WORKDIR /app
 RUN corepack enable
@@ -31,7 +31,7 @@ RUN pnpm run build
 # -----------------------
 # Runtime
 # -----------------------
-FROM node:20-bullseye AS runner
+FROM node:22-bullseye AS runner
 
 WORKDIR /app
 ENV NODE_ENV=production

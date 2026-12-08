@@ -1,4 +1,4 @@
-version: 0.12.0
+version: 0.14.0
 
 namespace: pile
 project: pile
@@ -63,95 +63,19 @@ services:
       - name: NODE_ENV
         value: production
 
-    # The app never talks to the Kubernetes API.
-    automountServiceAccountToken: false
-    podSecurityContext:
-      runAsNonRoot: true
-      runAsUser: 1001
-      runAsGroup: 1001
-      fsGroup: 1001
-      seccompProfile:
-        type: RuntimeDefault
-    securityContext:
-      allowPrivilegeEscalation: false
-      readOnlyRootFilesystem: true
-      privileged: false
-      capabilities:
-        drop: [ALL]
-    # Writable scratch only; the image filesystem is read-only.
-    volumes:
-      - name: tmp
-        mountPath: /tmp
-        emptyDir:
-          sizeLimit: 128Mi
-      - name: next-cache
-        mountPath: /app/.next/cache
-        emptyDir:
-          sizeLimit: 256Mi
-    resources:
-      requests:
-        cpu: 100m
-        memory: 384Mi
-      limits:
-        cpu: 1
-        memory: 1Gi
-    # Egress default-deny; everything not listed below is blocked.
-    networkPolicy:
-      egress:
-        # DNS
-        - to:
-            - namespaceSelector:
-                matchLabels:
-                  kubernetes.io/metadata.name: kube-system
-              podSelector:
-                matchLabels:
-                  k8s-app: kube-dns
-          ports:
-            - port: 53
-              protocol: UDP
-            - port: 53
-              protocol: TCP
-        # Data services on the M720q host (data/* ExternalName -> host IP)
-        - to:
-            - ipBlock:
-                cidr: 100.86.224.60/32
-            - ipBlock:
-                cidr: 192.168.188.102/32
-          ports:
-            - port: 5432
-              protocol: TCP
-        # Public HTTPS APIs. NetworkPolicy cannot match hostnames, so this allows
-        # any public IP on 443 but blocks private/LAN/Tailscale/link-local ranges
-        # (no lateral movement to the host or other cluster services).
-        # Needed for: Firebase Admin (Google APIs), S3 uploads to cdn.morcos.tech, metadata worker fetching user-submitted link URLs (HTTPS)
-        - to:
-            - ipBlock:
-                cidr: 0.0.0.0/0
-                except:
-                  - 10.0.0.0/8
-                  - 172.16.0.0/12
-                  - 192.168.0.0/16
-                  - 100.64.0.0/10
-                  - 169.254.0.0/16
-                  - 127.0.0.0/8
-          ports:
-            - port: 443
-              protocol: TCP
-        # Metadata worker also follows plain-HTTP link URLs. Same public-only range,
-        # so user-supplied URLs cannot reach cluster, LAN or Tailscale addresses (SSRF).
-        - to:
-            - ipBlock:
-                cidr: 0.0.0.0/0
-                except:
-                  - 10.0.0.0/8
-                  - 172.16.0.0/12
-                  - 192.168.0.0/16
-                  - 100.64.0.0/10
-                  - 169.254.0.0/16
-                  - 127.0.0.0/8
-          ports:
-            - port: 80
-              protocol: TCP
+    # Chart 0.14 secure defaults apply (non-root, read-only root, drop ALL, /tmp,
+    # size small, egress DNS-only); below are only this service's differences.
+    size: large
+    writable:
+      /tmp: 128Mi
+      /app/.next/cache: 256Mi
+    # internet is needed for: Firebase Admin (Google APIs), S3 uploads to cdn.morcos.tech, metadata worker fetching user-submitted link URLs (HTTPS)
+    egress:
+      - postgres
+      - internet
+      # Metadata worker also follows plain-HTTP link URLs (public IPs only, so
+      # user-supplied URLs can't reach cluster, LAN or Tailscale addresses: SSRF).
+      - http
 
     ingress:
       host: pile.bio

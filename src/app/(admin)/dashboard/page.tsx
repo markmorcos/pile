@@ -87,7 +87,7 @@ export default function DashboardPage() {
         <div className="bg-white dark:bg-gray-800 rounded-lg p-8 text-center">
           <h2 className="text-xl font-semibold mb-4">Welcome to pile.bio!</h2>
           <p className="text-gray-600 dark:text-gray-300 mb-6">
-            Let's set up your profile to get started.
+            Let&apos;s set up your profile to get started.
           </p>
           <Link
             href="/profile"

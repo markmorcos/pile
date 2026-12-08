@@ -6,12 +6,13 @@ import Image from 'next/image'
 export const dynamic = 'force-dynamic'
 
 interface ProfilePageProps {
-  params: {
+  params: Promise<{
     slug: string
-  }
+  }>
 }
 
-export async function generateMetadata({ params }: ProfilePageProps) {
+export async function generateMetadata(props: ProfilePageProps) {
+  const params = await props.params;
   const profile = await prisma.profile.findUnique({
     where: { slug: params.slug },
   })
@@ -28,7 +29,8 @@ export async function generateMetadata({ params }: ProfilePageProps) {
   }
 }
 
-export default async function ProfilePage({ params }: ProfilePageProps) {
+export default async function ProfilePage(props: ProfilePageProps) {
+  const params = await props.params;
   const profile = await prisma.profile.findUnique({
     where: { slug: params.slug },
     include: {

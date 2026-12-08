@@ -8,7 +8,7 @@
     "build": "next build && npm run build:workers",
     "build:workers": "tsc --project tsconfig.workers.json",
     "start": "NODE_ENV=production tsx server.ts",
-    "lint": "next lint",
+    "lint": "eslint .",
     "db:migrate": "prisma migrate dev",
     "db:push": "prisma db push",
     "db:studio": "prisma studio",

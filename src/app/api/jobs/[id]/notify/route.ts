@@ -5,10 +5,8 @@ import { emitToProfile } from "@/lib/socket/server";
 export const runtime = "nodejs";
 
 // This endpoint allows workers to notify the main server about job completion
-export async function POST(
-  req: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     console.log(`[Notify] Received notification for job ${params.id}`);
 

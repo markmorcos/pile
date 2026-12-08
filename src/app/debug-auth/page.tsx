@@ -103,8 +103,8 @@ export default function DebugAuthPage() {
               <li>Try signing in and watch the console</li>
               <li>Check for any error messages</li>
               <li>
-                If Firebase config shows all "false", your environment variables
-                aren't set correctly
+                If Firebase config shows all &quot;false&quot;, your environment variables
+                aren&apos;t set correctly
               </li>
             </ol>
           </div>

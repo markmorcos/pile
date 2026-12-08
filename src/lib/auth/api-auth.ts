@@ -1,17 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getUserFromToken } from "./verify-token";
 
-type RouteContext = {
-  params?: Record<string, string | string[]>;
-};
-
 export function withAuth(
   handler: (req: NextRequest, context: { user: any }) => Promise<Response>
 ) {
-  return async (
-    req: NextRequest,
-    context?: RouteContext
-  ): Promise<Response> => {
+  // Takes only the request: the route context was never used, and Next 15 rejects
+  // an optional (possibly undefined) second argument on route handler exports.
+  return async (req: NextRequest): Promise<Response> => {
     const authHeader = req.headers.get("authorization");
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {

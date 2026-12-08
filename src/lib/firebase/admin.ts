@@ -1,7 +1,10 @@
-import * as admin from "firebase-admin";
+// firebase-admin v13+ removed the namespaced API (admin.auth(), admin.apps,
+// admin.credential); use the modular entry points instead.
+import { cert, getApp, getApps, initializeApp, type App, type ServiceAccount } from "firebase-admin/app";
+import { getAuth, type Auth } from "firebase-admin/auth";
 
-let adminAuth: admin.auth.Auth | null = null;
-let adminApp: admin.app.App | null = null;
+let adminAuth: Auth | null = null;
+let adminApp: App | null = null;
 
 function initializeFirebaseAdmin() {
   if (adminApp) {
@@ -14,15 +17,15 @@ function initializeFirebaseAdmin() {
     privateKey: process.env.FIREBASE_ADMIN_PRIVATE_KEY?.replace(/\\n/g, "\n"),
   };
 
-  if (!admin.apps.length) {
-    adminApp = admin.initializeApp({
-      credential: admin.credential.cert(serviceAccount as admin.ServiceAccount),
+  if (!getApps().length) {
+    adminApp = initializeApp({
+      credential: cert(serviceAccount as ServiceAccount),
     });
   } else {
-    adminApp = admin.app();
+    adminApp = getApp();
   }
 
-  adminAuth = admin.auth();
+  adminAuth = getAuth(adminApp);
 
   return { adminAuth, adminApp };
 }
